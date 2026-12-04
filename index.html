@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mell Wrapped 2026 | Soy Pionera</title>
+<style>
+:root{
+  --noche:#14040c; --borde:#9e3b6c; --texto:#fff3f8; --suave:#ecd2e2;
+  --display:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;
+  --base:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0}
+html,body{height:100%}
+body{font-family:var(--base);color:var(--texto);background:radial-gradient(circle at 80% 0%,#5c163f 0%,#2a0a1e 45%,var(--noche) 100%);display:flex;align-items:center;justify-content:center;padding:.75rem;user-select:none;overflow:hidden}
+
+.escenario{--bg:#2b0a1c;--ac:#ff7ab8;position:relative;width:min(100%,500px);height:min(calc(100svh - 1.5rem),880px);display:flex;flex-direction:column;background:var(--bg);border:2px solid var(--borde);box-shadow:0 25px 60px rgba(0,0,0,.65),0 0 40px rgba(196,43,91,.25);overflow:hidden;cursor:pointer;transition:background-color .7s ease}
+.escenario[data-tema="0"]{--bg:#2b0a1c;--ac:#ff7ab8}
+.escenario[data-tema="1"]{--bg:#5a0f2e;--ac:#ffd1e6}
+.escenario[data-tema="2"]{--bg:#2e0b3a;--ac:#f5c26b}
+.escenario[data-tema="3"]{--bg:#4a1530;--ac:#c9a0ff}
+.escenario[data-tema="4"]{--bg:#6a1237;--ac:#ff9fc9}
+.escenario[data-tema="5"]{--bg:#1d0a2a;--ac:#ffb86b}
+
+/* fondo dinámico */
+.fondo{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.glow{position:absolute;width:340px;height:340px;top:-90px;right:-110px;background:radial-gradient(circle,var(--ac),transparent 68%);opacity:.22;animation:late 6s ease-in-out infinite alternate}
+.glow.g2{top:auto;right:auto;bottom:-120px;left:-120px;width:300px;height:300px;opacity:.14;animation-delay:-3s}
+@keyframes late{to{transform:scale(1.25);opacity:.32}}
+.fig{position:absolute;border:2px solid var(--ac);opacity:.2;animation:flota 14s ease-in-out infinite alternate}
+.f1{width:170px;height:170px;top:14%;right:-50px;animation-duration:16s}
+.f2{width:110px;height:110px;top:58%;left:-30px;animation-duration:12s;opacity:.15}
+.f3{width:230px;height:230px;bottom:-70px;right:8%;background:linear-gradient(135deg,var(--ac),transparent);opacity:.09;animation-duration:20s;animation-direction:alternate-reverse}
+.f4{width:60px;height:60px;top:30%;left:22%;background:var(--ac);opacity:.12;animation-duration:10s}
+@keyframes flota{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,-26px) rotate(14deg) scale(1.06)}100%{transform:translate(-16px,16px) rotate(-10deg) scale(.96)}}
+
+/* progreso */
+.progreso{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;padding:.9rem 1rem .5rem;position:relative;z-index:5}
+.barra{height:4px;background:rgba(255,255,255,.22);overflow:hidden}
+.relleno{height:100%;width:0;background:var(--ac)}
+.barra.vista .relleno{width:100%;background:#c42b5b}
+.barra.activa.auto .relleno{animation:llena var(--dur, 7s) linear forwards}
+.barra.activa.manual .relleno{width:100%;opacity:.8}
+@keyframes llena{to{width:100%}}
+
+/* botón pausa dinámica */
+.fila-pausa{display:flex;justify-content:flex-end;padding:0 1rem .2rem;position:relative;z-index:12}
+.btn-pausa-dinamica{padding:.28rem .65rem;font-size:.76rem}
+.escenario.pausado .barra.activa.auto .relleno,
+.escenario.pausado .tarjeta.activa .barra-roca i,
+.escenario.pausado .globo.girando,
+.escenario.pausado .fig,
+.escenario.pausado .glow{animation-play-state:paused}
+
+/* láminas */
+.historias{position:relative;flex:1;min-height:0;z-index:2}
+.slide{display:none;position:absolute;inset:0;flex-direction:column;justify-content:center;padding:1rem 1.5rem;overflow-y:auto;scrollbar-width:none}
+.slide::-webkit-scrollbar{display:none}
+.slide.activo{display:flex}
+.slide.activo>*{animation:sube .65s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*100ms + 80ms)}
+.slide.activo>.lista-top{animation:none}
+.slide.activo .lista-top li{animation:lista .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--j,0)*100ms + 220ms)}
+@keyframes sube{from{opacity:0;transform:translateY(24px) scale(.97)}}
+@keyframes lista{from{opacity:0;transform:translateX(-20px)}}
+.slide>*+*{margin-top:.9rem}
+
+.etiqueta{align-self:flex-start;font-size:.82rem;font-weight:800;letter-spacing:.04em;background:var(--ac);color:#1a0510;padding:.35rem .7rem}
+.foto-cuadrada{width:150px;height:150px;border:4px solid var(--ac);object-fit:cover;background:#1a0510;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.9rem;color:var(--suave);padding:.5rem;box-shadow:8px 8px 0 rgba(0,0,0,.35)}
+h1{font-family:var(--display);font-size:clamp(3.4rem,17vw,5rem);line-height:.95;color:var(--ac)}
+h2{font-family:var(--display);font-size:clamp(1.6rem,7.4vw,2.1rem);line-height:1.1}
+p{color:var(--suave);font-size:1.05rem;line-height:1.55}
+strong{color:var(--texto)}
+em{color:var(--ac);font-style:normal;font-weight:800}
+.cifra{font-family:var(--display);font-size:clamp(4.2rem,22vw,6.2rem);line-height:1;color:var(--ac);font-variant-numeric:tabular-nums}
+
+.lista-top{list-style:none;display:flex;flex-direction:column;gap:.6rem}
+.lista-top li{background:rgba(0,0,0,.38);border-left:5px solid var(--ac);padding:.7rem .9rem;font-size:.97rem;color:var(--suave);line-height:1.45}
+.frase-final{background:rgba(0,0,0,.4);border-left:5px solid var(--ac);padding:1rem;font-style:italic;color:var(--texto);font-size:1.02rem;line-height:1.5}
+
+/* tarjetas y carruseles */
+.caja{touch-action:pan-y;cursor:default}
+.tarjeta{display:none;flex-direction:column;justify-content:center;gap:.5rem;min-height:215px;padding:1.2rem;background:rgba(0,0,0,.42);border:3px solid var(--ac);box-shadow:6px 6px 0 var(--ac)}
+.tarjeta.activa{display:flex;animation:desliza .32s cubic-bezier(.16,1,.3,1)}
+@keyframes desliza{from{opacity:.3;transform:translateX(22px)}}
+.num{font-size:.74rem;letter-spacing:.08em;color:var(--ac);font-weight:700}
+.tarjeta h3{font-family:var(--display);font-size:1.4rem}
+.tarjeta p{font-size:.98rem}
+.frase-pionera{font-style:italic}
+.ctrl{display:flex;justify-content:space-between;align-items:center}
+.ctrl span{font-weight:700;color:var(--ac);font-size:.9rem}
+.barra-roca{width:100%;height:4px;background:rgba(255,255,255,.18);overflow:hidden}
+.barra-roca i{display:block;height:100%;width:0;background:var(--ac)}
+.tarjeta.activa .barra-roca i{animation:llena20 20s linear forwards}
+@keyframes llena20{to{width:100%}}
+
+/* botones y ecualizador */
+button{font:inherit;font-weight:700;font-size:.88rem;background:#1a0510;color:var(--texto);border:2px solid var(--borde);padding:.5rem .95rem;cursor:pointer;transition:background .2s,transform .15s;position:relative;z-index:10}
+button:hover{background:#c42b5b;transform:translateY(-1px)}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.fila-audio{display:flex;align-items:center;gap:.75rem;margin-top:.5rem}
+.btn-audio{background:var(--ac);color:#1a0510;border-color:var(--ac)}
+.btn-audio:hover{background:#fff3f8}
+.eq{display:flex;align-items:flex-end;gap:3px;height:20px;opacity:.3;transition:opacity .3s}
+.eq span{width:4px;height:6px;background:var(--ac)}
+.eq.sonando{opacity:1}
+.eq.sonando span{animation:ritmo .6s ease-in-out infinite alternate}
+.eq.sonando span:nth-child(2){animation-delay:.15s}.eq.sonando span:nth-child(3){animation-delay:.3s}.eq.sonando span:nth-child(4){animation-delay:.1s}
+@keyframes ritmo{from{height:4px}to{height:20px}}
+
+/* globo */
+.globo-caja{display:flex;flex-direction:column;align-items:center;gap:.8rem;background:rgba(0,0,0,.42);border:3px solid var(--ac);padding:1.2rem 1rem}
+.globo{width:140px;height:140px;border-radius:50%;border:3px solid var(--ac);background:radial-gradient(circle at 35% 30%,#7a2652,#3a0f28 55%,#16040d);position:relative;overflow:hidden;box-shadow:0 0 30px rgba(255,255,255,.12)}
+.globo.girando{animation:gira 2.2s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes gira{0%{transform:rotate(0) scale(.94)}70%{transform:rotate(720deg) scale(1.05)}100%{transform:rotate(720deg) scale(1)}}
+.mer{position:absolute;inset:0;border:1px solid rgba(255,255,255,.35);border-radius:50%;transform:scaleX(.52)}
+.mer.m2{transform:scaleX(.82)}
+.ecu{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.35)}
+.pin{position:absolute;width:14px;height:14px;background:#c42b5b;border:2px solid #fff;border-radius:50%;top:38%;left:60%;opacity:0;transform:scale(.3);transition:opacity .4s,transform .4s}
+.pin.visible{opacity:1;transform:scale(1);animation:pulso 1.4s ease-out .4s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(255,122,184,.8)}100%{box-shadow:0 0 0 14px rgba(255,122,184,0)}}
+.pais{font-family:var(--display);font-size:1.5rem;color:var(--ac)}
+
+/* nombres: todos iguales */
+.nombres{display:flex;flex-wrap:wrap;gap:.5rem;background:rgba(0,0,0,.42);border:2px solid var(--borde);padding:1rem}
+.chip{opacity:0;transform:translateY(8px) scale(.94);background:#4a1530;border:2px solid var(--borde);color:var(--texto);padding:.4rem .8rem;font-weight:600;font-size:1rem;transition:opacity .35s,transform .35s}
+.chip.visible{opacity:1;transform:none}
+
+.ayuda{padding:.4rem 1rem .8rem;font-size:.75rem;color:var(--suave);opacity:.8;text-align:center;position:relative;z-index:5}
+#aviso{position:absolute;left:1rem;right:1rem;bottom:2.6rem;background:#fff3f8;color:#1a0510;border-left:6px solid #c42b5b;padding:.7rem .9rem;font-size:.88rem;font-weight:600;opacity:0;transform:translateY(10px);pointer-events:none;transition:.3s;z-index:20}
+#aviso.ver{opacity:1;transform:none}
+
+@media (max-width:520px){body{padding:0}.escenario{height:100svh;width:100%;border:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="escenario" id="escenario" data-tema="0">
+  <div class="fondo" aria-hidden="true">
+    <div class="glow"></div><div class="glow g2"></div>
+    <div class="fig f1"></div><div class="fig f2"></div><div class="fig f3"></div><div class="fig f4"></div>
+  </div>
+
+  <div class="progreso" id="barras"></div>
+  <div class="fila-pausa">
+    <button type="button" class="btn-pausa-dinamica" id="btnPausaDinamica">⏸ Pausar</button>
+  </div>
+
+  <div class="historias" id="historias">
+
+    <!-- 1 (AUTO) -->
+    <section class="slide activo" data-modo="auto">
+      <span class="etiqueta">Mell Wrapped · Mentoras Politécnicas</span>
+      <img class="foto-cuadrada" src="mell.jpeg" alt="Melanie Victoria Cortez Soriano" />
+      <p>Cada vez más mujeres se suman a STEM, construyendo presencia donde antes no nos veíamos.</p>
+      <h1>Y aquí estoy yo.</h1>
+      <p>Soy Melanie Victoria Cortez Soriano (Mell), estudiante de Ingeniería en Informática en UPIICSA, y este es mi intento de wrapped.</p>
+    </section>
+
+    <!-- 2 (AUTO · 20s · AUDIO AUTOMÁTICO DESDE 1:28) -->
+    <section class="slide" data-modo="auto" data-duracion="20000" data-efecto="play2">
+      <span class="etiqueta">Tu primer play del año </span>
+      <h2>Honor a la desveladas que salvan una materia</h2>
+      <p>Mi primer <em>play</em> no fue solo el inicio de mi año, fue la canción que me acompañó en mis desveladas salvando una materia de la carrera.</p>
+      <p><strong>“I Am Not a Woman, I’m a God”</strong> de Halsey: Cuestiona los moldes sociales impuestos sobre el género y la feminidad y bueno, me mantenia despierta lol</p>
+      <div class="fila-audio">
+        <button type="button" class="btn-audio" data-pista="i-am-not-a-woman.mp3" data-inicio="88">▶ Escuchar pista</button>
+        <div class="eq"><span></span><span></span><span></span><span></span></div>
+      </div>
+    </section>
+
+    <!-- 3 (AUTO) -->
+    <section class="slide" data-modo="auto">
+      <span class="etiqueta">Lo que intentaron frenarme</span>
+      <div class="cifra" id="cifra">142</div>
+      <p>Y tambien son las veces que una mujer escuchó que no podía.</p>
+      <h2>Y aun así, no hice caso.</h2>
+    </section>
+
+    <!-- 4 (MANUAL) -->
+    <section class="slide" data-modo="manual">
+      <span class="etiqueta">Top logros de este año</span>
+      <h2>Metas que sí se cumplieron</h2>
+      <ul class="lista-top">
+        <li><strong>#1 Universidad:</strong> Mantenerme firme en la carrera a pesar de los problemas y momentos dificiles.</li>
+        <li><strong>#2 Inglés:</strong> Dominar un nivel de inglés que me abrió camino y ser aceptada en mi entrevista para trabajar en Estados Unidos.</li>
+        <li><strong>#3 Vencer algunos miedos:</strong> Entre a este programa y hoy lo termino, además de que me atreví a hacer cosas nuevas, perdí el miedo.</li>
+        <li><strong>#4 Vínculos reales:</strong> Construí amistades valiosas y conocí a gente increíble.</li>
+      </ul>
+    </section>
+
+    <!-- 5 (MANUAL) -->
+    <section class="slide" data-modo="manual">
+      <span class="etiqueta">A pesar de lo complicado</span>
+      <h2>Top de cosas que superé</h2>
+      <ul class="lista-top">
+        <li><strong>El entorno:</strong> Enfrentar el estigma hacia las mujeres en tech, materias pesadas y profesores difíciles.</li>
+        <li><strong>El punto de partida:</strong> Llegar hasta aquí sin bases sólidas previas de la carrera.</li>
+        <li><strong>La mente:</strong> Combatir el autosabotaje tan común en nuestra área, el miedo a intentar cosas nuevas y el miedo a ser yo misma.</li>
+        <li><strong>Lo cotidiano:</strong> El acoso y las situaciones de la vida diaria que nos afectan.</li>
+        <li><strong>Lo personal:</strong> Mis propios problemas y cosillas que pasaron.</li>
+      </ul>
+    </section>
+
+    <!-- 6 (MANUAL + soundtrack 20 s) -->
+    <section class="slide" data-modo="manual" data-efecto="roca">
+      <span class="etiqueta">Top canciones más escuchadas</span>
+      <h2>El soundtrack de mi año</h2>
+      <div class="caja" id="cajaRoca">
+        <article class="tarjeta activa" data-mp3="cobra.mp3" data-inicio="25">
+          <div class="barra-roca"><i></i></div>
+          <span class="num">CANCIÓN 01 / 05 · 20S · INICIO 0:25</span>
+          <h3>«Cobra» — Megan Thee Stallion</h3>
+          <p>Una canción que me ayuda despues de un bajón .</p>
+          <div class="fila-audio"><button type="button" class="btn-audio" data-pista="cobra.mp3" data-inicio="25">▶ Escuchar / Reproducir</button><div class="eq"><span></span><span></span><span></span><span></span></div></div>
+        </article>
+        <article class="tarjeta" data-mp3="hurricane.mp3" data-inicio="120">
+          <div class="barra-roca"><i></i></div>
+          <span class="num">CANCIÓN 02 / 05 · 20S · INICIO 2:00</span>
+          <h3>«Rock You Like a Hurricane»</h3>
+          <p>La canción que sonó al pasar mis materias y celebrar que sí se pudo. ARE YOU READY BABYYYY?</p>
+          <div class="fila-audio"><button type="button" class="btn-audio" data-pista="hurricane.mp3" data-inicio="120">▶ Escuchar / Reproducir</button><div class="eq"><span></span><span></span><span></span><span></span></div></div>
+        </article>
+        <article class="tarjeta" data-mp3="stranger.mp3" data-inicio="226">
+          <div class="barra-roca"><i></i></div>
+          <span class="num">CANCIÓN 03 / 05 · 20S · INICIO 3:46</span>
+          <h3>«Stranger» — Ethel Cain</h3>
+          <p>La que me acompañó en las desveladas cuando la madrugada me pesaba, pero aún sin ganas de levantarme lo hacia.</p>
+          <div class="fila-audio"><button type="button" class="btn-audio" data-pista="stranger.mp3" data-inicio="226">▶ Escuchar / Reproducir</button><div class="eq"><span></span><span></span><span></span><span></span></div></div>
+        </article>
+        <article class="tarjeta" data-mp3="the-man.mp3" data-inicio="33">
+          <div class="barra-roca"><i></i></div>
+          <span class="num">CANCIÓN 04 / 05 · 20S · INICIO 0:33</span>
+          <h3>«The Man» — Taylor Swift</h3>
+          <p>La que ayudó a describir lo que sentía al notar las diferencias y los prejuicios en mi área.</p>
+          <div class="fila-audio"><button type="button" class="btn-audio" data-pista="the-man.mp3" data-inicio="33">▶ Escuchar / Reproducir</button><div class="eq"><span></span><span></span><span></span><span></span></div></div>
+        </article>
+        <article class="tarjeta" data-mp3="aint-it.mp3" data-inicio="53">
+          <div class="barra-roca"><i></i></div>
+          <span class="num">CANCIÓN 05 / 05 · 20S · INICIO 0:53</span>
+          <h3>«Ain’t It» — Adela</h3>
+          <p>La rola que me demostró que <em>the baddest bitches</em> are in STEM.</p>
+          <div class="fila-audio"><button type="button" class="btn-audio" data-pista="aint-it.mp3" data-inicio="53">▶ Escuchar / Reproducir</button><div class="eq"><span></span><span></span><span></span><span></span></div></div>
+        </article>
+      </div>
+      <div class="ctrl"><button type="button" id="rocaPrev">← Anterior</button><span id="rocaInd">1 / 5</span><button type="button" id="rocaNext">Siguiente →</button></div>
+    </section>
+
+    <!-- 7 (MANUAL · Sin términos musicales) -->
+    <section class="slide" data-modo="manual">
+      <span class="etiqueta">Dónde abriste brecha</span>
+      <h2>Los espacios donde fui pionera</h2>
+      <div class="caja" id="carA">
+        <article class="tarjeta activa"><span class="num">ÁMBITO 01 / 04 · FAMILIAR</span><h3>Familiar</h3><p>Primera ingeniera mujer en ambas familias, primera mujer de mi familia materna en la uni y primera persona en tech de todo mi árbol.</p></article>
+        <article class="tarjeta"><span class="num">ÁMBITO 02 / 04 · ACADÉMICA</span><h3>Académica</h3><p>Estar y avanzar en ingeniería y tecnología donde por desgracia casi no hay mujeres.</p></article>
+        <article class="tarjeta"><span class="num">ÁMBITO 03 / 04 · AMISTAD</span><h3>Amistad</h3><p>La primera en mi uni en reunir a varios chicos, ayudarlos a convivir y a perder la pena.</p></article>
+        <article class="tarjeta"><span class="num">ÁMBITO 04 / 04 · COMUNIDAD</span><h3>Comunidad</h3><p>Acompañar en mentorías y ser la primera mujer en mi familia en tomar terapia psicológica pese al tabú.</p></article>
+      </div>
+      <div class="ctrl"><button type="button" id="carAprev">← Anterior</button><span id="carAind">1 / 4</span><button type="button" id="carAnext">Siguiente →</button></div>
+    </section>
+
+    <!-- 8 (MANUAL) -->
+    <section class="slide" data-modo="manual">
+      <span class="etiqueta">Top pioneras</span>
+      <h2>Mujeres que me inspiran a abrir camino</h2>
+      <div class="caja" id="carP">
+        <article class="tarjeta activa"><span class="num">PIONERA 01 / 05</span><h3>Ada Lovelace</h3><p class="frase-pionera">«Matemática y escritora del siglo XIX, reconocida por ver que las máquinas podían crear más allá de simples números.»</p></article>
+        <article class="tarjeta"><span class="num">PIONERA 02 / 05</span><h3>Hedy Lamarr</h3><p class="frase-pionera">«Actriz e inventora que cocreó el espectro ensanchado por salto de frecuencia, base de lo que conocemos por WI-FI.»</p></article>
+        <article class="tarjeta"><span class="num">PIONERA 03 / 05</span><h3>Whitney Wolfe Herd</h3><p class="frase-pionera">«Empresaria tecnológica y fundadora de Bumble, impulsora de espacios digitales con reglas más justas para las mujeres.»</p></article>
+        <article class="tarjeta"><span class="num">PIONERA 04 / 05</span><h3>Melanie Perkins</h3><p class="frase-pionera">«Co-fundadora de Canva que transformó el diseño visual en una herramienta accesible para miles de personas.»</p></article>
+        <article class="tarjeta"><span class="num">PIONERA 05 / 05 · EL EXTRA</span><h3>Halsey</h3><p class="frase-pionera">«Artista cuya música y autenticidad acompañan mis desveladas, mi fuerza y mi derecho a ocupar espacio sin pedir permiso.»</p></article>
+      </div>
+      <div class="ctrl"><button type="button" id="carPprev">← Anterior</button><span id="carPind">1 / 5</span><button type="button" id="carPnext">Siguiente →</button></div>
+    </section>
+
+    <!-- 9 (AUTO · 30 segundos para leer con calma) -->
+    <section class="slide" data-modo="auto" data-duracion="30000" data-efecto="globo">
+      <span class="etiqueta">Conexión global</span>
+      <h2>En alguna parte del mundo, una niña quiere ser como tú</h2>
+      <div class="globo-caja">
+        <div class="globo" id="globo" aria-hidden="true"><div class="mer"></div><div class="mer m2"></div><div class="ecu"></div><span class="pin" id="pin"></span></div>
+        <div class="pais" id="pais">Buscando destino...</div>
+      </div>
+      <p>Donde hoy estudiar, programar o decidir sobre su propio futuro sigue siendo una lucha diaria, hay niñas que sueñan con ocupar el lugar que nosotras estamos defendiendo y abriendo.</p>
+    </section>
+
+    <!-- 10 (MANUAL) -->
+    <section class="slide" data-modo="manual">
+      <span class="etiqueta">Fin del Wrapped</span>
+      <h2>Este fue el Mell Wrapped</h2>
+      <p>Uff, qué año... donde me quebré de mil maneras, pero descubrí que quiero ser pionera en impulsar proyectos liderados por mujeres, crear espacios de ayuda mutua (como una fundación) y participar como especialista en <strong>ciberseguridad</strong> contra la violencia digital hacia las mujeres, motivando a niñas pequeñas a saber que su lugar está aquí.</p>
+      <p>Un año de completa transformación, valiente, completa y libre para lo que viene. Nos vemos el siguiente año.</p>
+      <div class="frase-final">“No dudes de tu mente, eres más capaz de lo que piensas.”<br /><br />“La luz entra por donde estamos rotas.”</div>
+    </section>
+
+    <!-- 11 (AUTO) -->
+    <section class="slide" data-modo="auto" data-efecto="nombres">
+      <span class="etiqueta">Red y refugio</span>
+      <h2>Gracias por ayudarme a descubrir mi recap</h2>
+      <p>Y a todas por hacer de este un lugar seguro.</p>
+      <div class="nombres">
+        <span class="chip">Iris</span><span class="chip">Jenni</span><span class="chip">Diana</span><span class="chip">Daryn</span><span class="chip">Jes</span><span class="chip">Fer</span><span class="chip">Ceci</span><span class="chip">Vale</span><span class="chip">Linet</span><span class="chip">Sara</span><span class="chip">Beatriz</span><span class="chip">Yohana</span>
+      </div>
+    </section>
+  </div>
+
+  <div id="aviso" role="status" aria-live="polite"></div>
+  <div class="ayuda" id="ayuda"></div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const escenario = $('#escenario'), slides = $$('.slide'), barrasEl = $('#barras'), ayuda = $('#ayuda');
+const DURACION_AUTO = 7000;
+const DURACION_MUSICA = 20000;
+let actual = 0, timerAuto = null;
+let pausado = false, restanteAuto = 0, inicioAuto = 0, restanteRoca = 0, inicioRoca = 0;
+
+/* ---------- AUDIO (MP3 locales en la misma carpeta que index.html) ---------- */
+let audio = null, archivoActual = null, timerAviso = null;
+function avisar(msg) {
+  const el = $('#aviso'); el.textContent = msg; el.classList.add('ver');
+  clearTimeout(timerAviso); timerAviso = setTimeout(() => el.classList.remove('ver'), 4500);
+}
+$$('[data-pista]').forEach(b => b.dataset.et = b.textContent.replace('▶ ', ''));
+function pintarAudio() {
+  $$('[data-pista]').forEach(b => {
+    const suena = !!audio && !audio.paused && b.dataset.pista === archivoActual;
+    b.textContent = suena ? '⏸ Pausar' : '▶ ' + b.dataset.et;
+    const eq = b.parentElement.querySelector('.eq'); if (eq) eq.classList.toggle('sonando', suena);
+  });
+}
+function detenerAudio() {
+  if (audio) { audio.pause(); audio.onended = audio.onerror = audio.onplaying = audio.onloadedmetadata = null; }
+  audio = null; archivoActual = null; pintarAudio();
+}
+function reproducirPista(archivoMp3, inicioSeg = 0) {
+  if (audio && archivoActual === archivoMp3 && !audio.paused) { detenerAudio(); return; }
+  detenerAudio();
+  const pista = new Audio(archivoMp3);
+  audio = pista; archivoActual = archivoMp3;
+
+  const aplicarInicio = () => {
+    if (inicioSeg > 0 && !Number.isNaN(pista.duration) && pista.duration > 0) {
+      pista.currentTime = Math.min(inicioSeg, Math.max(0, pista.duration - 1));
+    } else if (inicioSeg > 0) {
+      try { pista.currentTime = inicioSeg; } catch (_) {}
+    }
+  };
+  pista.onloadedmetadata = aplicarInicio;
+
+  const fallo = msg => {
+    if (audio !== pista) return;
+    detenerAudio();
+    avisar(msg || `No encontré “${archivoMp3}”. Guárdalo en la misma carpeta que index.html.`);
+  };
+  pista.onerror = () => fallo();
+  pista.onended = detenerAudio;
+  pista.onplaying = pintarAudio;
+
+  const p = pista.play();
+  if (p && p.then) {
+    p.then(aplicarInicio).catch(err => {
+      if (audio !== pista) return;
+      if (err && err.name === 'NotAllowedError') {
+        avisar('Toca “Escuchar” para activar el sonido.');
+      } else {
+        fallo();
+      }
+    });
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pista]');
+  if (b) {
+    const inicio = parseFloat(b.dataset.inicio || '0') || 0;
+    reproducirPista(b.dataset.pista, inicio);
+  }
+});
+
+/* ---------- barras de progreso ---------- */
+slides.forEach(() => { const b = document.createElement('div'); b.className = 'barra'; b.innerHTML = '<div class="relleno"></div>'; barrasEl.appendChild(b); });
+const barras = [...barrasEl.children];
+
+/* ---------- cifra continua (nunca se pausa) ---------- */
+setInterval(() => { $('#cifra').textContent = (Math.floor(Math.random() * 9000) + 100).toLocaleString('es-MX'); }, 80);
+
+/* ---------- temporizadores de pausa / reanudar ---------- */
+const btnPausa = $('#btnPausaDinamica');
+function programarAuto(ms) {
+  clearTimeout(timerAuto);
+  inicioAuto = Date.now();
+  restanteAuto = ms;
+  if (!pausado && slides[actual].dataset.modo === 'auto' && actual < slides.length - 1) {
+    timerAuto = setTimeout(() => { actual++; mostrar(); }, ms);
+  }
+}
+function programarRoca(ms) {
+  clearTimeout(timerRoca);
+  inicioRoca = Date.now();
+  restanteRoca = ms;
+  if (!pausado && slides[actual].dataset.efecto === 'roca') {
+    timerRoca = setTimeout(() => mostrarRoca(iRoca + 1, true), ms);
+  }
+}
+btnPausa.addEventListener('click', () => {
+  pausado = !pausado;
+  escenario.classList.toggle('pausado', pausado);
+  btnPausa.textContent = pausado ? '▶ Reanudar' : '⏸ Pausar';
+  if (pausado) {
+    clearTimeout(timerAuto); clearTimeout(timerRoca);
+    restanteAuto = Math.max(0, restanteAuto - (Date.now() - inicioAuto));
+    restanteRoca = Math.max(0, restanteRoca - (Date.now() - inicioRoca));
+    if (audio && !audio.paused) { audio.pause(); pintarAudio(); }
+  } else {
+    if (restanteAuto > 0) programarAuto(restanteAuto);
+    if (restanteRoca > 0) programarRoca(restanteRoca);
+    if (audio && audio.paused && archivoActual) { audio.play().catch(() => {}); pintarAudio(); }
+  }
+});
+
+/* ---------- soundtrack: 1 tarjeta, 20 s, avanza sola ---------- */
+const rocas = $$('#cajaRoca .tarjeta');
+let iRoca = 0, timerRoca = null;
+function mostrarRoca(i, sonar = true) {
+  clearTimeout(timerRoca);
+  iRoca = (i + rocas.length) % rocas.length;
+  rocas.forEach((t, n) => {
+    t.classList.remove('activa');
+    const r = t.querySelector('.barra-roca i'); r.style.animation = 'none'; void r.offsetWidth; r.style.animation = '';
+    if (n === iRoca) t.classList.add('activa');
+  });
+  $('#rocaInd').textContent = `${iRoca + 1} / ${rocas.length}`;
+  const tarjetaActiva = rocas[iRoca];
+  const inicio = parseFloat(tarjetaActiva.dataset.inicio || '0') || 0;
+  if (sonar) reproducirPista(tarjetaActiva.dataset.mp3, inicio);
+  programarRoca(DURACION_MUSICA);
+}
+$('#rocaPrev').addEventListener('click', () => mostrarRoca(iRoca - 1));
+$('#rocaNext').addEventListener('click', () => mostrarRoca(iRoca + 1));
+
+/* ---------- carruseles (botones y deslizar) ---------- */
+function carrusel(idCaja, idPrev, idNext, idInd) {
+  const caja = $(idCaja), t = [...caja.querySelectorAll('.tarjeta')], ind = $(idInd);
+  let i = 0, x0 = 0;
+  const mover = d => { i = (i + d + t.length) % t.length; t.forEach((c, n) => c.classList.toggle('activa', n === i)); ind.textContent = `${i + 1} / ${t.length}`; };
+  $(idPrev).addEventListener('click', () => mover(-1));
+  $(idNext).addEventListener('click', () => mover(1));
+  caja.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  caja.addEventListener('pointerup', e => { const dx = e.clientX - x0; if (Math.abs(dx) > 40) mover(dx < 0 ? 1 : -1); });
+}
+carrusel('#carA', '#carAprev', '#carAnext', '#carAind');
+carrusel('#carP', '#carPprev', '#carPnext', '#carPind');
+
+/* ---------- globo ---------- */
+const globo = $('#globo'), pin = $('#pin'), pais = $('#pais');
+let timerGlobo = null;
+function animarGlobo() {
+  clearTimeout(timerGlobo);
+  globo.classList.remove('girando'); pin.classList.remove('visible'); pais.textContent = 'Buscando destino...';
+  void globo.offsetWidth; globo.classList.add('girando');
+  timerGlobo = setTimeout(() => { pin.classList.add('visible'); pais.textContent = 'Afganistán'; }, 2150);
+}
+
+/* ---------- nombres uno a uno ---------- */
+const chips = $$('.chip');
+let timersNombres = [];
+function animarNombres() {
+  timersNombres.forEach(clearTimeout); timersNombres = [];
+  chips.forEach(c => c.classList.remove('visible'));
+  chips.forEach((c, n) => timersNombres.push(setTimeout(() => c.classList.add('visible'), n * 180 + 450)));
+}
+
+/* ---------- navegación mixta ---------- */
+function mostrar() {
+  clearTimeout(timerAuto); clearTimeout(timerRoca); clearTimeout(timerGlobo);
+  detenerAudio();
+  pausado = false; restanteAuto = 0; restanteRoca = 0;
+  escenario.classList.remove('pausado');
+  btnPausa.textContent = '⏸ Pausar';
+
+  const s = slides[actual], modo = s.dataset.modo || 'manual';
+  const duracion = parseInt(s.dataset.duracion, 10) || DURACION_AUTO;
+  slides.forEach((el, i) => el.classList.toggle('activo', i === actual));
+  [...s.children].forEach((el, n) => el.style.setProperty('--i', n));
+  $$('.slide.activo .lista-top li').forEach((li, n) => li.style.setProperty('--j', n));
+  s.scrollTop = 0;
+  escenario.dataset.tema = actual % 6;
+
+  barras.forEach((b, i) => {
+    b.classList.remove('activa', 'vista', 'auto', 'manual');
+    const r = b.firstChild; r.style.animation = 'none'; void r.offsetWidth; r.style.animation = '';
+    if (i < actual) b.classList.add('vista');
+    if (i === actual) {
+      b.style.setProperty('--dur', `${duracion / 1000}s`);
+      b.classList.add('activa', modo);
+    }
+  });
+
+  const ef = s.dataset.efecto;
+  if (ef === 'play2') reproducirPista('i-am-not-a-woman.mp3', 88);
+  if (ef === 'roca') mostrarRoca(0, true);
+  if (ef === 'globo') animarGlobo();
+  if (ef === 'nombres') animarNombres();
+
+  if (modo === 'auto' && actual < slides.length - 1) {
+    ayuda.textContent = 'Avance automático · Toca izquierda o derecha para ir antes o después';
+    programarAuto(duracion);
+  } else {
+    ayuda.textContent = 'Toca derecha para avanzar · Toca izquierda para regresar';
+  }
+}
+function ir(d) {
+  const n = actual + d;
+  if (n < 0 || n >= slides.length) return;
+  escenario.dataset.dir = d; actual = n; mostrar();
+}
+escenario.addEventListener('click', e => {
+  if (e.target.closest('button, .caja')) return;
+  const r = escenario.getBoundingClientRect();
+  ir(e.clientX - r.left < r.width * 0.35 ? -1 : 1);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') ir(1);
+  else if (e.key === 'ArrowLeft') ir(-1);
+});
+mostrar();
+</script>
+</body>
+</html>
